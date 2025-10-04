@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corazones en toda la pantalla</title>
+    <style>
+        body,
+        html {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            height: 100%;
+            background-color: black;
+            font-family: 'Comic Sans MS', cursive;
+        }
+        
+        canvas {
+            display: block;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 0;
+        }
+        
+        #pregunta {
+            position: absolute;
+            z-index: 1;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            text-align: center;
+        }
+        
+        #mensaje {
+            font-size: 32px;
+            margin-bottom: 20px;
+            transition: opacity 0.5s;
+        }
+        
+        button {
+            font-size: 24px;
+            padding: 10px 20px;
+            margin: 10px;
+            background-color: #ff0040;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background-color: #e60038;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="corazonesCanvas"></canvas>
+
+    <!-- Pregunta en el centro -->
+    <div id="pregunta">
+        <div id="mensaje">¿Quieres ser mi novia?</div>
+        <button onclick="responder(true)">Sí 💖</button>
+        <button onclick="responder(false)">No 😢</button>
+    </div>
+
+    <script>
+        const canvas = document.getElementById("corazonesCanvas");
+        const ctx = canvas.getContext("2d");
+
+        // Ajustar canvas al tamaño de la ventana
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Corazones flotantes
+        const floatingHearts = [];
+
+        function crearCorazon(x, y, color, size = 20) {
+            ctx.fillStyle = color;
+            ctx.strokeStyle = "white";
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.bezierCurveTo(x, y - size, x - size, y - size, x - size, y);
+            ctx.bezierCurveTo(x - size, y + size, x, y + size, x, y + size * 2);
+            ctx.bezierCurveTo(x, y + size, x + size, y + size, x + size, y);
+            ctx.bezierCurveTo(x + size, y - size, x, y - size, x, y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+        }
+
+        function generarCorazonesFlotantes() {
+            const total = 100;
+            for (let i = 0; i < total; i++) {
+                floatingHearts.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    speed: 0.5 + Math.random(),
+                    color: `hsl(${Math.random() * 360}, 70%, 80%)`,
+                    size: 10 + Math.random() * 20
+                });
+            }
+        }
+
+        function animar() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let heart of floatingHearts) {
+                crearCorazon(heart.x, heart.y, heart.color, heart.size);
+                heart.y -= heart.speed;
+                if (heart.y < -40) {
+                    heart.y = canvas.height + 40;
+                    heart.x = Math.random() * canvas.width;
+                    heart.color = `hsl(${Math.random() * 360}, 70%, 80%)`;
+                }
+            }
+            requestAnimationFrame(animar);
+        }
+
+        function responder(esSi) {
+            const mensaje = document.getElementById("mensaje");
+            const pregunta = document.getElementById("pregunta");
+
+            if (esSi) {
+                mensaje.innerText = "¡Yooouuuuu! 💖";
+            } else {
+                mensaje.innerText = "¡Oh, qué triste! 😢";
+            }
+
+            // Oculta botones
+            const botones = pregunta.querySelectorAll("button");
+            botones.forEach(btn => btn.style.display = "none");
+
+            // Después de unos segundos, vuelve a mostrar la pregunta
+            setTimeout(() => {
+                mensaje.innerText = "¿Quieres ser mi novia?";
+                botones.forEach(btn => btn.style.display = "inline-block");
+            }, 4000);
+        }
+
+        // Iniciar animación
+        generarCorazonesFlotantes();
+        animar();
+    </script>
+</body>
+
+</html>
